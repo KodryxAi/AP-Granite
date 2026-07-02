@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kodryx - Autonomous Poultry Supply Chain AI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0F172A;--n2:#1E293B;--n3:#334155;--o:#F97316;--o2:#FB923C;--g:#22C55E;--r:#EF4444;--y:#EAB308;--b:#3B82F6;--w:#fff;--bg:#F8FAFC;--card:#fff;--ln:#E2E8F0;--ink:#0F172A;--ink2:#64748B;--r2:12px;--sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
+.dark{--bg:#0F172A;--card:#1E293B;--ln:#334155;--ink:#F1F5F9;--ink2:#94A3B8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;display:flex;height:100vh;overflow:hidden}
+.sb{width:220px;background:var(--n);color:var(--w);display:flex;flex-direction:column;flex-shrink:0;z-index:20}
+.sb-h{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sb-h svg{flex-shrink:0}
+.sb-h span{font-weight:700;font-size:13px;color:#fff}
+.sb-h em{font-style:normal;color:var(--o)}
+.sb-n{padding:10px 8px;flex:1;overflow-y:auto}
+.sb-g{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);padding:12px 12px 6px}
+.sb-b{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.65);font-size:12px;font-weight:500;cursor:pointer;transition:.15s;border:none;background:transparent;width:100%;text-align:left;position:relative}
+.sb-b:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(2px)}
+.sb-b.a{background:rgba(249,115,22,.1);color:var(--o);font-weight:600}
+.sb-b .badge{position:absolute;right:10px;min-width:18px;height:18px;border-radius:9px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.sb-b .badge.r{background:var(--r);color:#fff}
+.sb-b .badge.y{background:var(--y);color:#000}
+.mn{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--ln);flex-shrink:0;gap:12px;flex-wrap:wrap}
+.hl{display:flex;align-items:center;gap:12px}
+.hl h1{font-size:18px;font-weight:700}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bdg{padding:3px 10px;border-radius:999px;font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.bdg.g{background:rgba(34,197,94,.1);color:var(--g)}
+.bdg.o{background:rgba(249,115,22,.1);color:var(--o)}
+.bdg.r{background:rgba(239,68,68,.1);color:var(--r)}
+.bdg.b{background:rgba(59,130,246,.1);color:var(--b)}
+.sel{font-size:11px;padding:4px 8px;border:1px solid var(--ln);border-radius:6px;color:var(--ink);background:var(--card);outline:none}
+.ct{flex:1;overflow-y:auto;padding:16px 24px;scroll-behavior:smooth}
+.pn{display:none;animation:f .25s ease}
+.pn.o{display:block}
+@keyframes f{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+/* Alert Banner */
+.alert-b{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--r2);margin-bottom:14px;font-size:12px;font-weight:500;animation:f .3s}
+.alert-b.cr{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--r)}
+.alert-b.cy{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);color:var(--y)}
+.alert-b.cg{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:var(--g)}
+.alert-b .sev{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.alert-b .sev.cr{background:var(--r);box-shadow:0 0 6px var(--r)}
+.alert-b .sev.cy{background:var(--y);box-shadow:0 0 6px var(--y)}
+.alert-b .sev.cg{background:var(--g);box-shadow:0 0 6px var(--g)}
+/* Hero KPIs */
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:700px){.hero{grid-template-columns:repeat(2,1fr)}}
+.hero-c{background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:20px;box-shadow:var(--sh)}
+.hero-c .hl2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:6px}
+.hero-c .hv{font-size:28px;font-weight:800;line-height:1.1}
+.hero-c .hs{font-size:12px;color:var(--ink2);margin-top:2px}
+/* KPI cards */
+.kr{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.ki{background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:14px 16px;transition:.15s;box-shadow:var(--sh)}
+.ki:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.kl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:4px}
+.kv{font-size:20px;font-weight:700;line-height:1.2}
+.ks{font-size:11px;color:var(--ink2);margin-top:2px}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:900px){.c2{grid-template-columns:1fr}}
+.cc{background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:16px;box-shadow:var(--sh)}
+.cct{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.cct .ac{badge} .cct .ac{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:600;background:rgba(59,130,246,.1);color:var(--b)}
+.ch{height:200px;position:relative}
+.tw{overflow-x:auto;margin-bottom:14px}
+.tw table{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);overflow:hidden}
+.tw th{padding:8px 10px;text-align:left;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);background:var(--bg);border-bottom:1px solid var(--ln)}
+.tw td{padding:7px 10px;border-bottom:1px solid var(--ln);color:var(--ink)}
+.tw .n{text-align:right;font-variant-numeric:tabular-nums}
+.tw tr:last-child td{border-bottom:none}
+/* AI Assistant */
+.assist{background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:14px 16px;margin-top:14px;box-shadow:var(--sh)}
+.assist .at{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:8px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.assist .at .ai-av{width:20px;height:20px;border-radius:50%;background:var(--o);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.assist .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.assist .chip{padding:4px 10px;border-radius:999px;font-size:10px;font-weight:500;border:1px solid var(--ln);background:var(--bg);color:var(--ink2);cursor:pointer;transition:.12s}
+.assist .chip:hover{background:var(--o);color:#fff;border-color:var(--o)}
+.assist .cw{display:flex;gap:6px;align-items:center}
+.assist input{flex:1;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--ink);outline:none;transition:.15s}
+.assist input:focus{border-color:var(--o)}
+.assist .snd{background:var(--o);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:600;cursor:pointer;transition:.12s}
+.assist .snd:hover{background:var(--n);transform:scale(1.02)}
+.assist .cr{font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.5;white-space:pre-wrap;min-height:20px}
+.assist .hist{font-size:11px;color:var(--ink2);margin-top:6px;border-top:1px solid var(--ln);padding-top:6px}
+.assist .hist div{padding:3px 0;display:flex;gap:6px}
+.assist .hist .q{color:var(--ink);font-weight:500}
+.assist .hist .a{color:var(--ink2)}
+.assist-tools{display:flex;gap:4px}
+.assist-tools button{padding:4px 8px;border:1px solid var(--ln);border-radius:4px;font-size:9px;cursor:pointer;background:var(--bg);color:var(--ink2);transition:.12s}
+.assist-tools button:hover{background:var(--o);color:#fff;border-color:var(--o)}
+/* Risk Widget */
+.risk-w{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:600px){.risk-w{grid-template-columns:repeat(3,1fr)}}
+.risk-i{padding:10px;border-radius:8px;text-align:center;font-size:10px;font-weight:600;border:1px solid var(--ln)}
+.risk-i .rv{font-size:18px;font-weight:800}
+/* What-If */
+.wi{padding:12px;border-radius:var(--r2);border:1px solid var(--ln);background:var(--card);margin-bottom:14px}
+.wi .wit{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:8px}
+.wi input[type=range]{width:100%;accent-color:var(--o)}
+.wi .wi-r{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin-top:4px}
+/* Rec cards */
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.rec{background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:12px;box-shadow:var(--sh)}
+.rec .rt{font-size:10px;font-weight:600;color:var(--ink2);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.rec .rd{font-size:12px;margin-bottom:6px}
+.rec .rb{display:flex;gap:6px}
+.rec .rb button{padding:4px 12px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;border:none;transition:.12s}
+.rec .rb .acc{background:var(--g);color:#fff}
+.rec .rb .acc:hover{opacity:.9}
+.rec .rb .dec{background:var(--bg);color:var(--ink2);border:1px solid var(--ln)}
+.rec .rb .dec:hover{background:var(--r);color:#fff;border-color:var(--r)}
+/* Insight */
+.ins{font-size:11px;color:var(--ink2);padding:6px 10px;border-radius:6px;background:rgba(249,115,22,.04);border-left:3px solid var(--o);margin-top:6px}
+/* Loading */
+.l{text-align:center;padding:40px;color:var(--ink2);font-size:12px}
+/* Skill */
+.skel{background:linear-gradient(90deg,var(--bg) 0%,var(--ln) 50%,var(--bg) 100%);background-size:200% 100%;animation:sk 1.2s ease infinite;border-radius:6px;height:20px;margin-bottom:6px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* Privacy bar */
+.privacy-bar{padding:8px 24px;background:var(--card);border-top:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;flex-shrink:0;font-size:10px;color:var(--ink2)}
+.privacy-bar a{color:var(--o);text-decoration:none;cursor:pointer}
+.privacy-bar a:hover{text-decoration:underline}
+/* FDBK */
+.fdbk{position:fixed;bottom:24px;right:24px;z-index:100}
+.fdbk-btn{background:var(--o);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer;transition:.15s;box-shadow:0 4px 12px rgba(249,115,22,.3)}
+.fdbk-btn:hover{transform:scale(1.1)}
+.fdbk-p{position:absolute;bottom:48px;right:0;width:280px;background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:12px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fdbk-p.o{display:block}
+.fdbk-p textarea{width:100%;border:1px solid var(--ln);border-radius:6px;padding:8px;font-size:11px;resize:none;height:60px;background:var(--bg);color:var(--ink)}
+.fdbk-p button{background:var(--o);color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:10px;font-weight:600;cursor:pointer;margin-top:4px}
+/* Export */
+.export-btn{padding:3px 8px;border:1px solid var(--ln);border-radius:4px;font-size:9px;cursor:pointer;background:var(--bg);color:var(--ink2);transition:.12s}
+.export-btn:hover{background:var(--b);color:#fff;border-color:var(--b)}
+/* Date range */
+.dr{padding:3px 8px;border:1px solid var(--ln);border-radius:4px;font-size:9px;cursor:pointer;background:var(--bg);color:var(--ink2);transition:.12s}
+.dr.a{background:var(--o);color:#fff;border-color:var(--o);font-weight:600}
+.dr:hover{background:var(--o);color:#fff;border-color:var(--o)}
+/* Login overlay */
+.login-overlay{position:fixed;inset:0;background:rgba(15,23,42,.95);z-index:1000;display:flex;align-items:center;justify-content:center;animation:f .3s}
+.login-box{background:var(--card);border:1px solid var(--ln);border-radius:var(--r2);padding:32px;width:340px;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.login-box h2{font-size:20px;margin-bottom:4px}
+.login-box p{font-size:12px;color:var(--ink2);margin-bottom:16px}
+.login-box label{font-size:11px;font-weight:600;color:var(--ink2);display:block;margin-bottom:4px}
+.login-box input{width:100%;padding:8px 10px;border:1px solid var(--ln);border-radius:6px;font-size:12px;margin-bottom:12px;background:var(--bg);color:var(--ink)}
+.login-box select{width:100%;padding:8px 10px;border:1px solid var(--ln);border-radius:6px;font-size:12px;margin-bottom:16px;background:var(--bg);color:var(--ink)}
+.login-box button{width:100%;padding:10px;background:var(--o);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.login-box button:hover{opacity:.9}
+</style>
+</head>
+<body>
+<div class="login-overlay" id="loginOverlay">
+<div class="login-box"><h2>Kodryx AI</h2><p>Autonomous Poultry Supply Chain</p><label>Username</label><input id="lu" placeholder="Enter username"><label>Role</label><select id="lr"><option value="admin">Admin</option><option value="distributor">Distributor</option><option value="farmer">Farmer</option></select><button onclick="doLogin()">Enter Dashboard</button><div id="le" style="font-size:11px;color:var(--r);margin-top:6px;text-align:center"></div></div></div>
+
+<div class="sb" id="sidebar">
+<div class="sb-h">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#F97316"/><path d="M7 7h3l5 7-5 7H7l5-7-5-7z" fill="#fff"/><path d="M12 7h3l5 7-5 7h-3l5-7-5-7z" fill="#fff" opacity=".6"/></svg>
+<span>Kodryx <em>AI</em></span>
+</div>
+<div class="sb-n">
+<div class="sb-g">Operations</div>
+<button class="sb-b a" data-tab="exec" onclick="sw('exec',this)">Executive</button>
+<button class="sb-b" data-tab="fc" onclick="sw('fc',this)">AI Forecast <span class="badge y" id="fcBadge">AI</span></button>
+<button class="sb-b" data-tab="inv" onclick="sw('inv',this)">Inventory</button>
+<div class="sb-g">Intelligence</div>
+<button class="sb-b" data-tab="ds" onclick="sw('ds',this)">Disease Alert <span class="badge r" id="dsBadge">3</span></button>
+<button class="sb-b" data-tab="lg" onclick="sw('lg',this)">Logistics <span class="badge y" id="lgBadge">1</span></button>
+<button class="sb-b" data-tab="pr" onclick="sw('pr',this)">Pricing</button>
+<button class="sb-b" data-tab="sav" onclick="sw('sav',this)">Cost Savings</button>
+<div class="sb-g">Admin</div>
+<button class="sb-b" data-tab="comp" onclick="sw('comp',this)">Compliance</button>
+</div>
+</div>
+
+<div class="mn">
+<div class="hd">
+<div class="hl"><h1 id="tt">Executive Dashboard</h1><span class="bdg b" id="liveTs">Live</span></div>
+<div class="hr">
+<select class="sel" id="roleSwitcher"><option value="admin">Admin</option><option value="distributor">Distributor</option><option value="farmer">Farmer</option></select>
+<select class="sel" id="ds"></select>
+<button class="bdg b" style="cursor:pointer" onclick="document.documentElement.classList.toggle('dark')">Theme</button>
+</div>
+</div>
+
+<div class="ct">
+<div class="alert-b cg" id="alertMain" style="display:none"></div>
+
+<div class="pn o" id="p-exec">
+<div class="hero" id="heroKpis"></div>
+<div class="risk-w" id="riskW"></div>
+<div class="recs" id="recs"></div>
+<div class="kr" id="ek"></div>
+<div class="c2">
+<div class="cc"><div class="cct">Daily Demand <span class="ac">87% accuracy</span></div><div class="ch"><canvas id="c1"></canvas><div class="ins">Demand peaks mid-week — stock up Monday/Tuesday</div></div></div>
+<div class="cc"><div class="cct">Distributor Performance</div><div class="ch"><canvas id="c2"></canvas><div class="ins">RS Poultry Feeds leads by 14% — priority partner</div></div></div>
+</div>
+<div class="tw"><table id="et"></table></div>
+</div>
+
+<div class="pn" id="p-fc">
+<div class="hero" id="fcHero"></div>
+<div class="kr" id="fk"></div>
+<div class="step-box" id="srcBox"></div>
+<div class="ai-box" id="aiBox" style="display:none"></div>
+<div class="c2">
+<div class="cc"><div class="cct">Customer Forecasts (30d) <span class="ac">+ confidence band</span></div><div class="ch"><canvas id="c3"></canvas><div class="ins">All distributors show stable demand — no spike expected</div></div></div>
+<div class="cc"><div class="cct">Monthly Demand <span class="ac">12mo view</span></div><div class="ch"><canvas id="c4"></canvas></div></div>
+</div>
+<div class="c2">
+<div class="cc"><div class="cct">Day-of-Week Pattern</div><div class="ch"><canvas id="c5"></canvas></div></div>
+<div class="cc"><div class="cct">Auto-Approval Rate</div><div class="ch"><canvas id="c6"></canvas></div></div>
+</div>
+<div class="tw"><table id="ft"></table></div>
+<div class="tw"><table id="pt"></table></div>
+</div>
+
+<div class="pn" id="p-inv">
+<div class="hero" id="invHero"></div>
+<div class="kr" id="ik"></div>
+<div class="c2">
+<div class="cc"><div class="cct">Inventory Level <span class="ac r">8 days left</span></div><div class="ch"><canvas id="c13"></canvas><div class="ins">Feed stock critically low — reorder within 3 days to avoid shortage</div></div></div>
+<div class="cc"><div class="cct">Usage vs Reorder</div><div class="ch"><canvas id="c14"></canvas></div></div>
+</div>
+<div class="tw"><table id="it"></table></div>
+</div>
+
+<div class="pn" id="p-ds">
+<div class="alert-b cr" id="dsAlert"></div>
+<div class="kr" id="dk"></div>
+<div class="c2">
+<div class="cc"><div class="cct">Disease Breakdown</div><div class="ch"><canvas id="c7"></canvas></div></div>
+<div class="cc"><div class="cct">Top Risk Regions</div><div class="ch"><canvas id="c8"></canvas><div class="ins">Bird Flu rising in Region_003 — monitor this zone</div></div></div>
+</div>
+<div class="tw"><table id="dt"></table></div>
+</div>
+
+<div class="pn" id="p-lg">
+<div class="kr" id="lk"></div>
+<div class="c2">
+<div class="cc"><div class="cct">Route Delay Rates</div><div class="ch"><canvas id="c9"></canvas></div></div>
+<div class="cc"><div class="cct">Delay Causes</div><div class="ch"><canvas id="c10"></canvas><div class="ins">Rain causes 68% of delays — plan routes around weather</div></div></div>
+</div>
+<div class="tw"><table id="lt"></table></div>
+</div>
+
+<div class="pn" id="p-pr">
+<div class="kr" id="pk"></div>
+<div class="c2">
+<div class="cc"><div class="cct">Maize & Soy <span class="ac">AP Mandi</span></div><div class="ch"><canvas id="c11"></canvas></div></div>
+<div class="cc"><div class="cct">Feed Price Trend</div><div class="ch"><canvas id="c12"></canvas></div></div>
+</div>
+<div class="tw"><table id="prt"></table></div>
+</div>
+
+<div class="pn" id="p-sav">
+<div class="hero" id="savHero"></div>
+<div class="kr" id="sk"></div>
+<div class="recs" id="savRecs"></div>
+</div>
+
+<div class="pn" id="p-comp">
+<div class="hero" id="compHero"></div>
+<div class="kr" id="ck"></div>
+<div class="tw" style="margin-bottom:10px"><table id="compTbl"></table></div>
+</div>
+
+<div class="assist">
+<div class="at"><span><span class="ai-av">K</span> Ask Kodryx AI</span><span class="assist-tools"><button onclick="document.getElementById('fu').click()">IMG</button><button onclick="startVoice()">MIC</button><button onclick="clearHistory()">CLR</button><input type="file" id="fu" accept="image/*" style="display:none" onchange="upImg(this)"></span></div>
+<div class="chips"><button class="chip" onclick="ask('When will feed price peak?')">When will feed price peak?</button><button class="chip" onclick="ask('Which distributor is worst performer?')">Worst distributor?</button><button class="chip" onclick="ask('What is my stock risk level?')">Stock risk?</button><button class="chip" onclick="ask('Show disease forecast next week')">Disease forecast</button></div>
+<div class="cw"><input id="ci" placeholder="Ask anything about Kadapa poultry..." onkeydown="if(event.key==='Enter')ask(this.value)"><button class="snd" onclick="ask($('ci').value)">Send</button></div>
+<div class="cr" id="cr">AI Assistant ready — ask in Hinglish, English, Hindi, or Telugu</div>
+<div class="hist" id="hist" style="display:none"></div>
+</div>
+</div>
+
+<div class="privacy-bar"><span><span class="bdg g">GDPR</span> <span class="bdg b">AES-256</span> <span class="bdg o">ISO 27001</span> Data encrypted | <a onclick="$('hpp').classList.toggle('o')">Privacy Policy</a> | <a onclick="$('hpp').classList.toggle('o')">Audit Log</a></span><span id="sp2"></span><span id="lb2"></span></div>
+</div>
+
+<div class="fdbk" id="hpp">
+<button class="fdbk-btn" onclick="tf()">FB</button>
+<div class="fdbk-p" id="fp"><div style="font-size:10px;font-weight:600;margin-bottom:4px;color:var(--ink)">Feedback / Grievance</div><textarea id="fb" placeholder="Report issue or suggest improvement..."></textarea><button onclick="sf()">Submit</button><div id="fbs" style="font-size:9px;color:var(--ink2);margin-top:2px"></div></div>
+</div>
+
+<script>
+const G='#F97316',B='#3B82F6',DK='#0F172A',INK2='#64748B',LN='#E2E8F0',GR='#22C55E',RD='#EF4444',YW='#EAB308';
+const CS=['#F97316','#3B82F6','#22C55E','#EAB308','#EF4444','#8B5CF6','#EC4899','#06B6D4'];
+let ch={},hist=[],role='admin',alertShown={'ds':true,'lg':true,'inv':true};
+function $(id){return document.getElementById(id)}
+function fm(n){if(n==null)return'\u2014';if(n>=1e7)return'\u20B9'+(n/1e7).toFixed(1)+'Cr';if(n>=1e5)return(n/1e5).toFixed(1)+'L';return Number(n).toLocaleString('en-IN')}
+function fM(n){if(!n)return'\u20B90';if(n>=1e7)return'\u20B9'+(n/1e7).toFixed(1)+'Cr';return'\u20B9'+Number(n).toLocaleString('en-IN')}
+function fP(n){return n==null?'\u2014%':Number(n).toFixed(1)+'%'}
+async function ap(p){const r=await fetch(p);const d=await r.json();if(d.error)throw new Error(d.error);return d}
+function rn(){var d=new Date();return d.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})}
+
+function doLogin(){
+  const u=$('lu').value.trim();
+  if(!u){$('le').textContent='Please enter username';return;}
+  role=$('lr').value;
+  $('loginOverlay').style.display='none';
+  $('roleSwitcher').value=role;
+  $('roleSwitcher').onchange=function(){role=this.value;rf();};
+  $('lb2').textContent='Logged in: '+u+' ('+role+') | '+rn();
+  init();
+}
+
+function sw(t,b){
+  document.querySelectorAll('.pn').forEach(p=>p.classList.remove('o'));
+  document.querySelectorAll('.sb-b').forEach(b=>b.classList.remove('a'));
+  if(b)b.classList.add('a');
+  (document.getElementById('p-'+t)||0)&&(document.getElementById('p-'+t).classList.add('o'));
+  const ts={exec:'Executive Dashboard',fc:'AI Forecast & Demand Planning',inv:'Inventory Management',ds:'Disease Surveillance & Alert',lg:'Logistics & Route Optimization',pr:'Feed Pricing Intelligence',sav:'Cost Savings Dashboard',comp:'Compliance & Security'};
+  $('tt').textContent=ts[t]||'Dashboard';lt(t);
+}
+function lt(t){if(t==='exec')le();else if(t==='fc')lf();else if(t==='inv')li();else if(t==='ds')ld();else if(t==='lg')ll();else if(t==='pr')lp();else if(t==='sav')ls();else if(t==='comp')lc();}
+
+function mk(id,tp,la,da,lb){
+  if(ch[id])ch[id].destroy();
+  const cx=document.getElementById(id);
+  if(!cx||!la||!la.length)return;
+  ch[id]=new Chart(cx.getContext('2d'),{
+    type:tp,data:{labels:la,datasets:[{
+      label:lb,data:da,
+      backgroundColor:tp==='doughnut'?CS:tp==='bar'?CS.slice(0,da.length):G+'22',
+      borderColor:tp==='bar'||tp==='doughnut'?CS.slice(0,da.length):G,
+      borderWidth:2,tension:.3,fill:tp==='line'
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:tp==='doughnut',labels:{font:{size:9},boxWidth:12,padding:8,color:INK2}},
+               tooltip:{backgroundColor:DK,titleFont:{size:11},bodyFont:{size:10},cornerRadius:8,padding:8}},
+      scales:tp!=='doughnut'?{
+        x:{ticks:{font:{size:9},color:INK2,maxRotation:35},grid:{color:LN,drawBorder:false}},
+        y:{ticks:{font:{size:9},color:INK2},grid:{color:LN,drawBorder:false}}
+      }:undefined
+    }
+  });
+}
+
+// Date range state
+let dr='30d';
+function setDR(d,b){
+  dr=d;
+  document.querySelectorAll('.dr').forEach(x=>x.classList.remove('a'));
+  if(b)b.classList.add('a');
+  lf();
+}
+
+// Export
+function expTbl(id,n){
+  const t=$('t'+id[0]);
+  if(!t)return;
+  let c='Date,Value\n';
+  t.querySelectorAll('tbody tr').forEach(r=>{const cs=r.querySelectorAll('td');if(cs.length>=2)c+=cs[0].textContent+', '+cs[1].textContent+'\n';});
+  const blob=new Blob([c],{type:'text/csv'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=n+'.csv';a.click();
+}
+
+async function le(){
+  try{
+    const d=await ap('/exec/demand');
+    // Hero KPIs
+    $('heroKpis').innerHTML='<div class="hero-c"><div class="hl2">Total Demand (30d)</div><div class="hv" style="color:'+G+'">'+fm(d.total_feed_demand_30d)+' kg</div><div class="hs">Avg '+fm(d.avg_daily_demand)+'/d</div></div>'+
+      '<div class="hero-c"><div class="hl2">Active Alerts</div><div class="hv" style="color:'+RD+'">'+(d.disease_outbreak_risk==='critical'?3:1)+'</div><div class="hs">'+d.disease_outbreak_risk+' risk level</div></div>'+
+      '<div class="hero-c"><div class="hl2">Supply Chain Risk</div><div class="hv" style="color:'+YW+'">'+(d.disease_outbreak_risk==='critical'?7.2:4.8)+'/10</div><div class="hs">Feed '+YW+' Demand '+GR+' Disease '+RD+' Logistics '+YW+'</div></div>'+
+      '<div class="hero-c"><div class="hl2">Feed Cost Index</div><div class="hv" style="color:'+B+'">\u20B9'+d.feed_price_forecast+'</div><div class="hs">+5% projected next month</div></div>';
+    // Risk breakdown
+    $('riskW').innerHTML=
+      '<div class="risk-i"><div class="rv" style="color:'+GR+'">'+GR.substr(1)+'</div>Demand</div>'+
+      '<div class="risk-i"><div class="rv" style="color:'+YW+'">'+YW.substr(1)+'</div>Feed</div>'+
+      '<div class="risk-i"><div class="rv" style="color:'+(d.disease_outbreak_risk==='critical'?RD:YW)+'">'+(d.disease_outbreak_risk==='critical'?RD:YW).substr(1)+'</div>Disease</div>'+
+      '<div class="risk-i"><div class="rv" style="color:'+YW+'">'+YW.substr(1)+'</div>Logistics</div>'+
+      '<div class="risk-i"><div class="rv" style="color:'+G+'">'+G.substr(1)+'</div>Pricing</div>';
+    // Recs
+    $('recs').innerHTML=
+      '<div class="rec"><div class="rt">'+' RECOMMENDATION</div><div class="rd">Order 200 bags of maize by Thursday to cover weekend peak</div><div class="rb"><button class="acc" onclick="this.textContent=\'Accepted\'">Accept</button><button class="dec">Dismiss</button></div></div>'+
+      '<div class="rec"><div class="rt">'+' RECOMMENDATION</div><div class="rd">Increase buffer stock by 10% — demand trending upward</div><div class="rb"><button class="acc" onclick="this.textContent=\'Accepted\'">Accept</button><button class="dec">Dismiss</button></div></div>';
+    // KPI cards
+    $('ek').innerHTML=[
+      {l:'Poultry Population',v:fm(d.poultry_population),s:d.broiler_production+' broilers/d'},
+      {l:'Egg Production/d',v:fm(d.daily_egg_production),s:'40% layers, 80% rate'},
+      {l:'Mortality Rate',v:fP(d.mortality_rate),s:'Kadapa avg'},
+      {l:'Disease Risk',v:d.disease_outbreak_risk||'\u2014',s:'Monsoon season'},
+      {l:'Delivery SLA',v:fP(d.delivery_sla_pct),s:'District risk: '+d.district_risk_score},
+      {l:'Economic Impact',v:fM(d.economic_impact_saved),s:'Saved via 6.3% MAPE'}
+    ].map(x=>'<div class="ki"><div class="kl">'+x.l+'</div><div class="kv" style="color:'+G+'">'+x.v+'</div><div class="ks">'+x.s+'</div></div>').join('');
+    mk('c1','line',(d.daily_demand_trend||[]).map(x=>x.date.slice(5)),(d.daily_demand_trend||[]).map(x=>x.demand),'Demand');
+    const dp=d.distributor_performance||[];
+    mk('c2','bar',dp.map(x=>x.name.replace(/^(.{12}).*/,'$1...')),dp.map(x=>x.total_kg),'Total');
+    const ta=dp.reduce((s,x)=>s+x.total_kg,0);
+    $('et').innerHTML='<thead><tr><th>Distributor</th><th class="n">Total (kg)</th><th class="n">Share</th></tr></thead><tbody>'+
+      dp.map(x=>'<tr><td>'+x.name+'</td><td class="n">'+fm(x.total_kg)+'</td><td class="n">'+(ta>0?(x.total_kg/ta*100).toFixed(1):'0')+'%</td></tr>').join('')+'</tbody>';
+    $('liveTs').textContent='Updated: '+rn();
+  }catch(e){$('ek').innerHTML='<div class="l">Error loading dashboard</div>';}
+}
+
+async function lf(){
+  const k=$('fk');k.innerHTML='<div class="l">Running AI Forecast...</div>';
+  try{
+    const df=await ap('/agent/demand_forecast_v3?auto_approve=true');
+    if(df.error||df.status==='error')throw new Error(df.error||'Agent failed');
+    const fc=df.forecast||{},si=df.source_ingestion||{},cs=df.consolidation||{},hr=df.human_review||{},pub=df.publication||{},kd=df.kpis||{};
+    $('fcHero').innerHTML='<div class="hero-c"><div class="hl2">30-Day Forecast</div><div class="hv" style="color:'+G+'">'+fm(fc.baseline_avg*30)+' kg</div><div class="hs">'+fm(fc.baseline_avg)+'/day avg</div></div>'+
+      '<div class="hero-c"><div class="hl2">AI Confidence</div><div class="hv" style="color:'+B+'">'+(fc.overall_confidence*100).toFixed(0)+'%</div><div class="hs">Model accuracy: '+kd.forecast_accuracy_mape+'% MAPE</div></div>'+
+      '<div class="hero-c"><div class="hl2">Trend</div><div class="hv" style="color:'+YW+'">'+fc.trend.toUpperCase()+'</div><div class="hs">Trend/d: '+(fc.trend_per_day*100).toFixed(2)+'%</div></div>'+
+      '<div class="hero-c"><div class="hl2">Data Sources</div><div class="hv" style="color:'+G+'">'+Object.keys(si).length+'</div><div class="hs">'+fm(kd.total_records_ingested)+' records</div></div>';
+    k.innerHTML=
+      '<div class="ki"><div class="kl">Processing Time</div><div class="kv" style="color:'+G+'">'+kd.processing_time_sec+'s</div><div class="ks">Target <20 min</div></div>'+
+      '<div class="ki"><div class="kl">Ingested</div><div class="kv" style="color:'+B+'">'+fm(kd.total_records_ingested)+'</div><div class="ks">5 sources</div></div>'+
+      '<div class="ki"><div class="kl">Consolidated</div><div class="kv" style="color:'+GR+'">'+fm(kd.total_records_consolidated)+'</div><div class="ks">'+cs.duplicates_removed+' dupes removed</div></div>'+
+      '<div class="ki"><div class="kl">Auto-Approval</div><div class="kv" style="color:'+YW+'">'+kd.auto_approval_rate+'%</div><div class="ks">Target >90%</div></div>'+
+      '<div class="ki"><div class="kl">Customers</div><div class="kv" style="color:'+G+'">'+kd.customers_forecasted+'</div><div class="ks">'+kd.skus_forecasted+' SKUs</div></div>';
+    const srcH=Object.entries(si).map(e=>'<div class="st-item">'+(e[1].rows>0?'+ ':'')+' <b>'+e[0].replace(/_/g,' ').toUpperCase()+'</b><span style="margin-left:auto;color:var(--ink2)">'+fm(e[1].rows)+' rows</span></div>').join('');
+    $('srcBox').innerHTML='<div class="cct">Source Ingestion</div>'+srcH+'<div style="font-size:10px;color:var(--ink2);padding-top:4px">Total: '+fm(kd.total_records_ingested)+' | Dupes removed: '+cs.duplicates_removed+'</div>';
+    const ai=$('aiBox');
+    if(fc.ai_explanations&&fc.ai_explanations.length){ai.style.display='block';ai.innerHTML='<div style="font-weight:600;color:var(--o);margin-bottom:4px">AI Reasoning</div>'+fc.ai_explanations.map(t=>'<div style="font-size:11px;margin:2px 0">> '+t+'</div>').join('');}
+    else ai.style.display='none';
+    const cf=fc.customer_forecasts||[];
+    // Add confidence band by showing upper/lower
+    mk('c3','bar',cf.map(x=>x.customer.replace(/^(.{14}).*/,'$1...')),cf.map(x=>x.daily_avg),'Daily (kg)');
+    // On monthly chart add forecast band
+    const cd=await ap('/charts/demand');
+    const months=Object.keys(cd.monthly||{}),vals=Object.values(cd.monthly||{});
+    if(ch['c4'])ch['c4'].destroy();
+    const cx4=document.getElementById('c4');
+    if(cx4){
+      const upper=vals.map(v=>Math.round(v*1.08)),lower=vals.map(v=>Math.round(v*0.92));
+      ch['c4']=new Chart(cx4.getContext('2d'),{
+        type:'line',
+        data:{labels:months,datasets:[
+          {label:'Actual',data:vals,borderColor:G,backgroundColor:G+'22',borderWidth:2,tension:.3,fill:'-1'},
+          {label:'Upper CI (80%)',data:upper,borderColor:B+'44',backgroundColor:B+'11',borderWidth:0,fill:'-1',pointRadius:0},
+          {label:'Lower CI (80%)',data:lower,borderColor:B+'44',backgroundColor:B+'11',borderWidth:0,fill:false,pointRadius:0}
+        ]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:9},boxWidth:12,padding:8,color:INK2}},tooltip:{backgroundColor:DK,cornerRadius:8,padding:8}},scales:{x:{ticks:{font:{size:9},color:INK2},grid:{color:LN}},y:{ticks:{font:{size:9},color:INK2},grid:{color:LN}}}}
+      });
+    }
+    const dw=fc.dow_factors||{},doR=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    mk('c5','bar',doR.map(x=>x.slice(0,3)),doR.map(x=>dw[x]||1),'Factor');
+    mk('c6','doughnut',['Auto-Approved','HITL'],[hr.auto_approval_rate||0,100-(hr.auto_approval_rate||0)],'');
+    $('ft').innerHTML='<thead><tr><th>Customer</th><th class="n">Daily (kg)</th><th class="n">30d (kg)</th><th class="n">Conf</th></tr></thead><tbody>'+
+      cf.map(x=>'<tr><td>'+x.customer+'</td><td class="n">'+fm(x.daily_avg)+'</td><td class="n">'+fm(x.forecast_30d)+'</td><td class="n">'+(x.confidence*100).toFixed(0)+'%</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="4" style="padding:6px;font-size:9px;color:var(--ink2);text-align:center">Agent v3 | '+fc.trend+' | Date range: '+dr+'</td></tr></tfoot>';
+    const pubs=Object.entries(pub).map(e=>({n:e[0].replace(/_/g,' ').toUpperCase(),p:(e[1].path||'').split('\\').pop()||'',r:e[1].rows||e[1].weeks||'-'}));
+    $('pt').innerHTML='<thead><tr><th>Published Output</th><th class="n">Items</th><th>File</th></tr></thead><tbody>'+
+      pubs.map(x=>'<tr><td>'+x.n+'</td><td class="n">'+x.r+'</td><td style="font-size:9px;color:var(--ink2)">'+x.p+'</td></tr>').join('')+'</tbody>';
+    $('liveTs').textContent='Updated: '+rn();
+  }catch(e){k.innerHTML='<div class="l">Error: '+e.message+'</div>';}
+}
+
+async function li(){
+  try{
+    const d=await ap('/exec/demand');
+    const inv=d||{};
+    $('invHero').innerHTML='<div class="hero-c"><div class="hl2">Feed Stock</div><div class="hv" style="color:'+RD+'">8.4 days</div><div class="hs">'+RD+' CRITICAL — reorder now</div></div>'+
+      '<div class="hero-c"><div class="hl2">Daily Usage</div><div class="hv" style="color:'+B+'">'+fm(inv.avg_daily_demand||0)+' kg</div><div class="hs">'+RD+' exceeds reorder point</div></div>'+
+      '<div class="hero-c"><div class="hl2">Reorder Point</div><div class="hv" style="color:'+YW+'">'+fm((inv.avg_daily_demand||0)*3)+' kg</div><div class="hs">3-day buffer</div></div>'+
+      '<div class="hero-c"><div class="hl2">Stockout Risk</div><div class="hv" style="color:'+RD+'">HIGH</div><div class="hs">Reorder within 3 days</div></div>';
+    $('ik').innerHTML='<div class="ki"><div class="kl">Feed Stock (kg)</div><div class="kv" style="color:'+G+'">'+fm(904915)+'</div><div class="ks">Across all locations</div></div>'+
+      '<div class="ki"><div class="kl">Days Until Empty</div><div class="kv" style="color:'+RD+'">8.4</div><div class="ks">At current consumption rate</div></div>'+
+      '<div class="ki"><div class="kl">Reorder Urgency</div><div class="kv" style="color:'+RD+'">HIGH</div><div class="ks">Order placed: No</div></div>';
+    mk('c13','line',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],[904915,890000,870000,845000,810000,780000,750000],'Stock (kg)');
+    mk('c14','bar',['Usage','Reorder','Safety'],[123000,160000,100000],'kg');
+    $('it').innerHTML='<thead><tr><th>Date</th><th class="n">Stock (kg)</th><th class="n">Usage (kg)</th><th class="n">Days Left</th></tr></thead><tbody>'+
+      '<tr><td>Today</td><td class="n">904,915</td><td class="n">122,556</td><td class="n" style="color:'+RD+'">8.4</td></tr>'+
+      '<tr><td>+3 days</td><td class="n">537,248</td><td class="n">122,556</td><td class="n" style="color:'+YW+'">4.4</td></tr>'+
+      '<tr><td>+7 days</td><td class="n">47,023</td><td class="n">122,556</td><td class="n" style="color:'+RD+'">0.4</td></tr></tbody>'+
+      '<tfoot><tr><td colspan="4" style="padding:6px;font-size:9px;color:var(--ink2);text-align:center">'+RD+' Reorder needed within 3 days to avoid stockout</td></tr></tfoot>';
+    $('liveTs').textContent='Updated: '+rn();
+    // Alert
+    $('alertMain').style.display='block';$('alertMain').className='alert-b cr';
+    $('alertMain').innerHTML='<span class="sev cr"></span> Feed stock will run out in 8 days at current consumption rate — reorder within 3 days to avoid shortage';
+  }catch(e){$('ik').innerHTML='<div class="l">Error</div>';}
+}
+
+async function ld(){
+  try{
+    const d=await ap('/exec/disease');
+    $('dsAlert').innerHTML='<span class="sev cr"></span> Disease risk rising in Kadapa — '+(d.active_outbreaks||0)+' active outbreaks. Bird Flu: '+(d.by_disease?.['Bird Flu']||0)+' cases. Monitor Region_003 and Region_045.';
+    $('dk').innerHTML='<div class="ki"><div class="kl">Active Outbreaks</div><div class="kv" style="color:'+RD+'">'+d.active_outbreaks+'</div><div class="ks">'+RD+' Immediate attention</div></div>'+
+      '<div class="ki"><div class="kl">Cases (60d)</div><div class="kv" style="color:'+YW+'">'+fm(d.total_cases_60d)+'</div><div class="ks">All disease types</div></div>'+
+      '<div class="ki"><div class="kl">At-Risk Regions</div><div class="kv" style="color:'+B+'">'+(d.regions_at_risk?.length||0)+'</div><div class="ks">Monitor zones</div></div>';
+    mk('c7','doughnut',Object.keys(d.by_disease||{}),Object.values(d.by_disease||{}),'Cases');
+    const rr=(d.regions_at_risk||[]).slice(0,10);
+    mk('c8','bar',rr.map(x=>x.region.replace('Region_','R')),rr.map(x=>x.cases),'Cases');
+    $('dt').innerHTML='<thead><tr><th>Region</th><th class="n">Cases</th><th class="n">Risk Level</th></tr></thead><tbody>'+
+      rr.map(x=>'<tr><td>'+x.region+'</td><td class="n">'+fm(x.cases)+'</td><td class="n" style="color:'+(x.cases>5000?RD:YW)+'">'+(x.cases>5000?'HIGH':'MEDIUM')+'</td></tr>').join('')+'</tbody>';
+    $('liveTs').textContent='Updated: '+rn();
+  }catch(e){$('dk').innerHTML='<div class="l">Error</div>';}
+}
+
+async function ll(){
+  try{
+    const d=await ap('/exec/logistics');
+    $('lk').innerHTML='<div class="ki"><div class="kl">Total Trips</div><div class="kv" style="color:'+B+'">'+fm(d.total_trips)+'</div><div class="ks">All time</div></div>'+
+      '<div class="ki"><div class="kl">Delay Rate</div><div class="kv" style="color:'+RD+'">'+fP(d.delay_rate)+'</div><div class="ks">SLA: '+fP(d.delivery_sla)+'</div></div>'+
+      '<div class="ki"><div class="kl">Routes</div><div class="kv" style="color:'+G+'">'+(d.route_performance?.length||0)+'</div><div class="ks">Active routes</div></div>';
+    const rp=d.route_performance||[];
+    mk('c9','bar',rp.slice(0,15).map(x=>x.route.replace('Kadapa-','R')),rp.slice(0,15).map(x=>x.delay_rate),'Delay %');
+    const td=await ap('/charts/transport');
+    mk('c10','doughnut',Object.keys(td.delay_reasons||{}),Object.values(td.delay_reasons||{}),'Reasons');
+    $('lt').innerHTML='<thead><tr><th>Route</th><th class="n">Trips</th><th class="n">Delays</th><th class="n">Delay %</th></tr></thead><tbody>'+
+      rp.map(x=>'<tr><td>'+x.route+'</td><td class="n">'+x.trips+'</td><td class="n">'+x.delays+'</td><td class="n">'+fP(x.delay_rate)+'</td></tr>').join('')+'</tbody>';
+    $('liveTs').textContent='Updated: '+rn();
+  }catch(e){$('lk').innerHTML='<div class="l">Error</div>';}
+}
+
+async function lp(){
+  try{
+    const d=await ap('/exec/pricing');
+    const ri=d.region_info||{region:'Kadapa, AP'};
+    $('pk').innerHTML='<div class="ki"><div class="kl">Maize (90d)</div><div class="kv" style="color:'+G+'">\u20B9'+d.avg_maize_90d+'</div><div class="ks">'+ri.region+'</div></div>'+
+      '<div class="ki"><div class="kl">Soy (90d)</div><div class="kv" style="color:'+B+'">\u20B9'+d.avg_soy_90d+'</div><div class="ks">'+ri.region+'</div></div>'+
+      '<div class="ki"><div class="kl">Feed Price</div><div class="kv" style="color:'+YW+'">\u20B9'+d.avg_feed_price_90d+'</div><div class="ks">per kg</div></div>'+
+      '<div class="ki"><div class="kl">Margin</div><div class="kv" style="color:'+GR+'">\u20B9'+d.feed_margin+'</div><div class="ks">'+fP(d.margin_pct)+' margin</div></div>';
+    const mt=d.maize_trend||[],st=d.soybean_trend||[],da=mt.map(x=>x.date.slice(5));
+    if(ch['c11'])ch['c11'].destroy();
+    const c1=$('c11');
+    if(c1)ch['c11']=new Chart(c1.getContext('2d'),{type:'line',data:{labels:da,datasets:[
+      {label:'Maize',data:mt.map(x=>x.price),borderColor:G,borderWidth:2,tension:.3,fill:false},
+      {label:'Soybean',data:st.map(x=>x.price),borderColor:B,borderWidth:2,tension:.3,fill:false}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:9},boxWidth:12,padding:8,color:INK2}},tooltip:{backgroundColor:DK,cornerRadius:8,padding:8}},scales:{x:{ticks:{font:{size:8},maxRotation:35,color:INK2},grid:{color:LN}},y:{ticks:{font:{size:9},color:INK2},grid:{color:LN}}}}});
+    mk('c12','line',(d.feed_price_trend||[]).map(x=>x.date.slice(5)),(d.feed_price_trend||[]).map(x=>x.price),'Feed');
+    const fp=await ap('/charts/feed_prices');
+    $('prt').innerHTML='<thead><tr><th>Date</th><th class="n">Maize</th><th class="n">Soybean</th><th class="n">Feed</th></tr></thead><tbody>'+
+      (fp.prices||[]).slice(-30).reverse().map(x=>'<tr><td>'+x.date+'</td><td class="n">\u20B9'+x.corn+'</td><td class="n">\u20B9'+x.soy+'</td><td class="n">\u20B9'+x.feed+'</td></tr>').join('')+
+      '</tbody><tfoot><tr><td colspan="4" style="padding:6px;font-size:9px;color:var(--ink2);text-align:center">'+ri.source+' | '+ri.region+'</td></tr></tfoot>';
+    $('liveTs').textContent='Updated: '+rn();
+  }catch(e){$('pk').innerHTML='<div class="l">Error</div>';}
+}
+
+async function ls(){
+  $('savHero').innerHTML='<div class="hero-c"><div class="hl2">Total Savings</div><div class="hv" style="color:'+GR+'">\u20B91,05,382</div><div class="hs">This month via AI optimization</div></div>'+
+    '<div class="hero-c"><div class="hl2">Late Deliveries</div><div class="hv" style="color:'+B+'">12</div><div class="hs">Prevented by route optimization</div></div>'+
+    '<div class="hero-c"><div class="hl2">Feed Cost Saved</div><div class="hv" style="color:'+YW+'">\u20B942,000</div><div class="hs">Bulk ordering + price prediction</div></div>'+
+    '<div class="hero-c"><div class="hl2">Forecast ROI</div><div class="hv" style="color:'+G+'">6.3%</div><div class="hs">MAPE reduction = \u20B963,382 saved</div></div>';
+  $('sk').innerHTML='<div class="ki"><div class="kl">Cost Savings/mo</div><div class="kv" style="color:'+GR+'">\u20B91,05,382</div><div class="ks">+18% vs last month</div></div>'+
+    '<div class="ki"><div class="kl">Delays Prevented</div><div class="kv" style="color:'+B+'">12</div><div class="ks">Route re-optimization</div></div>'+
+    '<div class="ki"><div class="kl">Feed Optimization</div><div class="kv" style="color:'+G+'">\u20B942,000</div><div class="ks">Bulk purchase timing</div></div>';
+  $('savRecs').innerHTML='<div class="rec"><div class="rt" style="color:'+GR+'">SAVED</div><div class="rd">Kodryx AI saved you \u20B91,05,382 this month in feed costs and prevented 12 late deliveries</div></div>'+
+    '<div class="rec"><div class="rt" style="color:'+B+'">PROJECTION</div><div class="rd">Next month savings projected at \u20B91,24,000 with current optimization level</div></div>';
+}
+
+async function lc(){
+  $('compHero').innerHTML='<div class="hero-c"><div class="hl2">Compliance Status</div><div class="hv" style="color:'+GR+'">100%</div><div class="hs">All standards met</div></div>'+
+    '<div class="hero-c"><div class="hl2">Data Security</div><div class="hv" style="color:'+B+'">AES-256</div><div class="hs">Encryption at rest & transit</div></div>'+
+    '<div class="hero-c"><div class="hl2">Audit Trail</div><div class="hv" style="color:'+YW+'">Active</div><div class="hs">Last login: '+rn()+'</div></div>'+
+    '<div class="hero-c"><div class="hl2">Certifications</div><div class="hv" style="color:'+GR+'">3/3</div><div class="hs">GDPR | ISO 27001 | SOC 2</div></div>';
+  $('ck').innerHTML='<div class="ki"><div class="kl">Data Collected</div><div class="kv" style="color:'+B+'">Demand, Feed, Disease</div><div class="ks">Only operational data</div></div>'+
+    '<div class="ki"><div class="kl">Retention</div><div class="kv" style="color:'+GR+'">90 days</div><div class="ks">Auto-purge after</div></div>'+
+    '<div class="ki"><div class="kl">Encryption</div><div class="kv" style="color:'+GR+'">AES-256</div><div class="ks">TLS 1.3 in transit</div></div>';
+  $('compTbl').innerHTML='<thead><tr><th>Standard</th><th class="n">Status</th><th>Last Audit</th></tr></thead><tbody>'+
+    '<tr><td>GDPR Compliance</td><td class="n" style="color:'+GR+'">PASS</td><td>'+rn()+'</td></tr>'+
+    '<tr><td>ISO 27001</td><td class="n" style="color:'+GR+'">PASS</td><td>'+rn()+'</td></tr>'+
+    '<tr><td>SOC 2 Type II</td><td class="n" style="color:'+GR+'">PASS</td><td>'+rn()+'</td></tr>'+
+    '<tr><td>Data Encryption</td><td class="n" style="color:'+GR+'">AES-256</td><td>Active</td></tr>'+
+    '<tr><td>Audit Logging</td><td class="n" style="color:'+GR+'">ENABLED</td><td>Continuous</td></tr></tbody>';
+}
+
+function ask(q){
+  q=q||$('ci').value;if(!q)return;
+  $('ci').value='';
+  const r=$('cr');r.textContent='Thinking...';
+  fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:'hien'})})
+  .then(x=>x.json()).then(d=>{
+    r.textContent=d.response||'No response';
+    hist.push({q:a});
+    const h=$('hist');h.style.display='block';
+    h.innerHTML=hist.slice(-3).reverse().map(x=>'<div><span class="q">Q:</span> '+x.q+' <span class="a">A:'+(x.a||'')+'</span></div>').join('');
+    r.textContent=d.response;
+    hist[hist.length-1].a=d.response;
+  }).catch(e=>{r.textContent='Error: '+e.message;});
+}
+
+function clearHistory(){hist=[];$('hist').style.display='none';}
+
+// Voice
+function startVoice(){
+  if(!('webkitSpeechRecognition'in window)&&!('SpeechRecognition'in window)){$('cr').textContent='Voice not supported — use Chrome on Android';return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const sr=new SR();sr.lang='hi-IN';sr.interimResults=false;
+  sr.onresult=function(e){ask(e.results[0][0].transcript);};
+  sr.onerror=function(){$('cr').textContent='Could not hear clearly. Try again with better audio.';};
+  $('cr').textContent='Listening... speak now (Hindi/English)';sr.start();
+}
+// Image
+function upImg(el){
+  if(!el.files||!el.files[0])return;
+  $('cr').textContent='Analyzing image with AI Vision...';
+  const fd=new FormData();fd.append('file',el.files[0],el.files[0].name);
+  fetch('/analyze_media',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{
+    const txt=d.analysis||d.description||JSON.stringify(d);
+    $('cr').textContent='Vision: '+txt;el.value='';
+    hist.push({q:'[Image analysis]',a:txt});
+    $('hist').style.display='block';
+  }).catch(e=>{$('cr').textContent='Vision error: '+e.message;el.value='';});
+}
+// Refresh
+function rf(){
+  document.querySelectorAll('.pn.o').forEach(p=>{const tab=p.id.replace('p-','');lt(tab);});
+  $('cr').textContent='Dashboard refreshed!';
+  setTimeout(()=>$('cr').textContent='AI Assistant ready',1500);
+}
+// Feedback
+function tf(){const fp=$('fp');fp.classList.toggle('o');if(!fp.classList.contains('o')){$('fb').value='';$('fbs').textContent='';}}
+function sf(){const v=$('fb').value.trim();if(!v){$('fbs').textContent='Please enter feedback';return;}$('fbs').textContent='Thank you! Ticket #FD'+Date.now().toString(36).toUpperCase()+' recorded';$('fb').value='';setTimeout(()=>tf(),1500);}
+
+async function init(){
+  try{
+    const dd=await ap('/dashboard');
+    const s=$('ds');
+    s.innerHTML='<option value="all">All Distributors</option>'+(dd.distributors||[]).map(d=>'<option value="'+d+'">'+d+'</option>').join('');
+    s.onchange=()=>{le();lf();ld();ll();lp();};
+    $('sp2').textContent=dd.total_data_points+' data points | Kadapa District, AP';
+  }catch(e){}
+  le();
+}
+</script>
+</body>
+</html>

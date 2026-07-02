@@ -1,0 +1,27 @@
+# Environment
+backend/.env
+bot/.env
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated outputs
+output/
+
+# Data files
+data/synthetic/
+data/Kadapa_Poultry_Dataset.xlsx
+
+# Memory files (local agent state)
+memory/
+
+# OS stuff
+Thumbs.db
+.DS_Store
+
+# Node modules (for bot)
+bot/node_modules/
+bot/session/
